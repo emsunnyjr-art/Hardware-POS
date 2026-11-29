@@ -286,7 +286,7 @@ const DB={db:null,
  clear(){return this.rq(this.st('readwrite').clear())}};
 
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('tpos_cfg')||'{}')}catch(e){return{}}})();
-const aiKey=()=>CFG.aiKey||'';const APP_VER='79';
+const aiKey=()=>CFG.aiKey||'';const APP_VER='80';
 /* LICENCE: empty for the owner's own copy. Client builds fill url+key (tools/make-client.py). Server: edge function 'licence' + tables tdr_licences/tdr_devices */
 const LIC={url:'',key:''};
 /* TINDERO CLOUD: empty for the owner's own copy. The hosted build sets url (tools/make-cloud.py) — stores sign up / join by QR, data lives in one shared, store-isolated database */
@@ -1905,7 +1905,7 @@ function welcomeScreen(mode){const code=joinCodeFromHash();if(code)mode='join';m
    <label>Type of store<select id="wc_t">${types}</select></label>
    <label>Owner PIN <small class="mute">(4–6 digits — for logging in)</small><input id="wc_pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="new-password"></label>
    <p class="small mute" id="wc_msg" style="min-height:1em"></p><button class="btn primary" id="wc_go" style="width:100%">Start free trial</button>
-   <p class="small mute" style="margin:10px 0 0">2 devices included. No card needed. By starting you agree to the Tindero terms. Questions: tinderopos@outlook.com</p></div>
+   <p class="small mute" style="margin:10px 0 0">2 devices included. No card needed. By starting you agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Tindero Terms of Service</a>. Questions: tinderopos@outlook.com</p></div>
   <div class="card" id="wc_join" style="${mode==='join'?'':'display:none'}"><h3 style="margin-top:0">Join your store</h3><p class="small mute">On the owner's device open <b>Settings → Tindero Cloud → Add device</b>, then scan the QR with this device's camera, or type the code here.</p>
    <label>Code<input id="wc_c" maxlength="12" value="${esc(code)}" placeholder="8-letter code" autocapitalize="characters" style="letter-spacing:3px;font-weight:700;text-transform:uppercase"></label>
    <p class="small mute" id="wc_jmsg" style="min-height:1em"></p><button class="btn primary" id="wc_jgo" style="width:100%">Join store</button></div></div>`;
