@@ -36,6 +36,15 @@ h2{margin:0;font-size:22px;letter-spacing:-.02em}h3{margin:0 0 14px;font-size:18
 .drp .drfoot{display:flex;justify-content:space-between;font-size:8pt;margin-top:1.5mm}.drp .drfoot i{margin-left:auto;font-weight:600}.drp .drfoot span{order:-1}
 .drp .drsig{display:flex;justify-content:space-between;gap:8mm;margin-top:auto;padding-top:4mm;font-size:7.5pt;text-align:center}.drp .drsig>div{flex:1}.drp .drsig .ln{border-bottom:.3mm solid #000;height:5mm;font-size:8.5pt}
 .drp.drs{padding:5mm 6mm 4mm;font-size:8pt}.drp.drs .drn{font-size:11pt}.drp.drs .drt{margin:2mm 0 1.5mm}.drp.drs .drt>b{font-size:10pt}.drp.drs .drg{gap:1mm;margin-bottom:1.5mm}.drp.drs .drtb td{height:5.2mm;font-size:8.5pt}.drp.drs .drtb th{padding:.8mm 1mm;font-size:7.5pt}.drp.drs .drsig{padding-top:2mm}
+.qtbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 2px}.qtbar .btn{flex:1}.qtfrom{flex-basis:100%;font-size:12px;color:var(--acc)}
+.qtimg{display:block;width:100%;height:auto;background:#fff;border-radius:6px}
+.qtsend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.qtsend .btn{flex:1 1 30%}
+.qtl{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.qtl .grow{min-width:0}.qtl .grow b{display:block;font-size:13px}.qtl small{display:block}.qtl input{width:58px;margin:0;flex:none}.qtl select{width:96px;margin:0;flex:none;padding-left:6px;padding-right:4px}
+.qtsum{background:var(--soft);border-radius:10px;padding:8px 10px;margin:8px 0}.qtsum .rr{display:flex;justify-content:space-between}.qtsum .qttot{font-size:18px;margin-top:2px}
+.drp.qtp .drtb td{white-space:normal;word-break:break-word;height:5.6mm;line-height:1.15;padding:.5mm 1.2mm}.drp.qtp .drtb th{font-size:7.5pt;padding:1mm .5mm}
+.drp.qtp .drtot td{border:none;height:5.4mm}.drp.qtp .drtot td.n:last-child{border:.3mm solid #000}
+.drp.qtp .qtnote{display:flex;justify-content:space-between;gap:4mm;font-size:7.5pt;font-style:italic;margin-top:1.5mm;white-space:pre-line}.drp.qtp .drt>b{letter-spacing:2px}
+.drp.qtp.drs2{padding:5mm 5mm 4mm;font-size:8pt}.drp.qtp.drs2 .drtb td{font-size:7.5pt;height:5.2mm}.drp.qtp.drs2 .drn{font-size:11pt}
 .drprev{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#ddd;padding:8px;max-height:60vh}.drscale{zoom:.62;width:max-content;margin:0 auto}.drscale .drp{box-shadow:0 1px 6px rgba(0,0,0,.25);margin-bottom:10px}
 .tseg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;padding:8px 12px;background:var(--card);font:inherit;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer}.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--acc);color:#fff}
 .pu_top{position:sticky;top:-20px;z-index:5;background:var(--card);margin:-20px -20px 12px;padding:14px 20px 10px;border-bottom:1px solid var(--line);align-items:center}
@@ -286,7 +295,7 @@ const DB={db:null,
  clear(){return this.rq(this.st('readwrite').clear())}};
 
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('tpos_cfg')||'{}')}catch(e){return{}}})();
-const aiKey=()=>CFG.aiKey||'';const APP_VER='82';
+const aiKey=()=>CFG.aiKey||'';const APP_VER='83';
 /* LICENCE: empty for the owner's own copy. Client builds fill url+key (tools/make-client.py). Server: edge function 'licence' + tables tdr_licences/tdr_devices */
 const LIC={url:'',key:''};
 /* TINDERO CLOUD: empty for the owner's own copy. The hosted build sets url (tools/make-cloud.py) — stores sign up / join by QR, data lives in one shared, store-isolated database */
@@ -299,10 +308,10 @@ const cloudT=b=>cloudCall({...b,t:CFG.cloud.t});
 if(!CFG.dev){CFG.dev=Math.random().toString(36).slice(2,4).toUpperCase();saveCfg()}
 
 const DEF_SETTINGS={id:'settings',storeName:'My Hardware Store',address:'',tin:'',footer:'Thank you! Salamat po!',storeType:'hardware',markup:15,margin:30,allowNeg:true,paper:'r58',maxDisc:10,crTerms:30,crRate:0};
-const S={customers:new Map(),slists:new Map(),products:new Map(),sales:new Map(),purchases:new Map(),pricelogs:new Map(),closes:new Map(),moves:new Map(),users:new Map(),branches:new Map(),settings:{...DEF_SETTINGS},stock:{},cart:[],disc:0,discPct:false,user:null,branch:null,view:'sell',cat:'All',q:''};
+const S={quotes:new Map(),quoteId:null,customers:new Map(),slists:new Map(),products:new Map(),sales:new Map(),purchases:new Map(),pricelogs:new Map(),closes:new Map(),moves:new Map(),users:new Map(),branches:new Map(),settings:{...DEF_SETTINGS},stock:{},cart:[],disc:0,discPct:false,user:null,branch:null,view:'sell',cat:'All',q:''};
 const PHOTO=new Map(), PURL=new Map();
 const KMAP={slist:'slists',product:'products',sale:'sales',purchase:'purchases',pricelog:'pricelogs',close:'closes',move:'moves',user:'users',branch:'branches'};
-function applyRec(r){if(r.kind==='slist'&&r.data&&r.data.deleted){S.slists.delete(r.id);return}if(r.kind==='settings'){S.settings={...DEF_SETTINGS,...r.data};return}if(r.kind==='shared'&&String(r.id).startsWith('cust_')){S.customers.set(r.id,r.data);return}if(r.kind==='shared'){S.shared={...(S.shared||{}),...r.data};return}if(r.kind==='photo'){PHOTO.set(r.id,r.data.img);const u=PURL.get(r.id);if(u){URL.revokeObjectURL(u);PURL.delete(r.id)}return}const m=KMAP[r.kind];if(m)S[m].set(r.id,r.data)}
+function applyRec(r){if(r.kind==='slist'&&r.data&&r.data.deleted){S.slists.delete(r.id);return}if(r.kind==='settings'){S.settings={...DEF_SETTINGS,...r.data};return}if(r.kind==='shared'&&String(r.id).startsWith('quote_')){S.quotes.set(r.id,r.data);return}if(r.kind==='shared'&&String(r.id).startsWith('cust_')){S.customers.set(r.id,r.data);return}if(r.kind==='shared'){S.shared={...(S.shared||{}),...r.data};return}if(r.kind==='photo'){PHOTO.set(r.id,r.data.img);const u=PURL.get(r.id);if(u){URL.revokeObjectURL(u);PURL.delete(r.id)}return}const m=KMAP[r.kind];if(m)S[m].set(r.id,r.data)}
 function addStock(m){const b=S.stock[m.branch]||(S.stock[m.branch]={});b[m.pid]=r2((b[m.pid]||0)+(+m.qty||0))}
 function recomputeStock(){S.stock={};for(const m of S.moves.values())addStock(m)}
 async function saveMany(list,ts){const now=ts??Date.now();const recs=list.map(x=>({id:x.data.id,kind:x.kind,data:x.data,ts:now,dirty:1}));await DB.putMany(recs);recs.forEach(r=>{const isNewMove=r.kind==='move'&&!S.moves.has(r.id);applyRec(r);if(isNewMove)addStock(r.data)});queueSync();}
@@ -574,7 +583,7 @@ function renderCart(){const c=S.cart,t=totals(),el=$('#cart');if(!el)return;cons
  el.innerHTML=`<div class="cart-h"><button class="btn sm cartback" onclick="toggleCart(false)">← Back</button><b>Current sale</b><span class="mute small">${c.length} line${c.length===1?'':'s'}</span>${c.length?`<button class="btn sm cancelsale" onclick="cancelSale()">${ic('x',14)} Cancel sale</button>`:''}</div>
  <div class="lines">${c.length?c.map((l,i)=>`<div class="line"><div class="ln" onclick="editLine(${i})"><div>${esc(l.name)}</div><button class="ldbtn ${lineDisc(l)?'on':''}" onclick="event.stopPropagation();editLine(${i},1)">${lineDisc(l)?'🏷 −'+discLbl(l):'🏷 Discount'}</button><small class="mute">${peso(l.price)} / ${esc(l.unit)}${l.bulk?` (${fmtQty(l.mult)} ${esc(S.products.get(l.pid)?.unit||'')})`:''}${(()=>{const pp=S.products.get(l.pid);return pp&&+pp.bulkPrice>0?` · <button class="link" style="font-size:12px" onclick="event.stopPropagation();setBulk(${i},${!l.bulk})">${l.bulk?'by '+esc(pp.unit||'pc'):'by '+esc(pp.buyUnit||'bulk')+' '+peso(bulkPriceOf(pp,l.from))}</button>`:''})()}${(()=>{const pp=S.products.get(l.pid);if(!pp||!hasLoose(pp)||(l.loose&&!hasPrice(pp)))return '';return ` · <button class="link" style="font-size:12px" onclick="event.stopPropagation();setLoose(${i},${!l.loose})">${l.loose?'by '+esc(pp.unit||'pc')+' '+peso(priceOf(pp,l.from)):'by '+esc(pp.looseUnit||'pc')+' '+peso(loosePriceOf(pp,l.from))}</button>`})()}${l.from!==S.branch?' · from '+esc(brName(l.from)):''}${l.order?` · <b style="color:var(--acc)">ORDER</b>${isOwner()&&l.sup?' <span class="mute">'+esc(l.sup)+'</span>':''}`:''}</small></div><div class="qty"><button onclick="qtyStep(${i},-1)">−</button><input inputmode="decimal" value="${fmtQty(l.qty)}" onchange="qtySet(${i},this.value)" onfocus="this.select()"><button onclick="qtyStep(${i},1)">+</button></div><div class="lt" onclick="editLine(${i})" title="Tap for price / discount">${peso(lineGross(l)-lineDisc(l))}${lineDisc(l)?`<small>−${discLbl(l)} off</small>`:''}</div><button class="lrm" title="Remove item" aria-label="Remove ${esc(l.name)}" onclick="removeLine(${i})">${ic('x',16)}</button></div>`).join(''):`<div class="empty">${ic('scan',40)}<p>Tap items or scan a barcode</p></div>`}</div>
  <div class="cart-f"><div class="row"><span>Subtotal</span><span>${peso(t.sub)}</span></div>${t.ldisc?`<div class="row"><span>Item discounts</span><span>−${peso(t.ldisc)}</span></div>`:''}<div class="row"><button class="ldbtn ${S.disc?'on':''}" style="margin:0" onclick="setDiscount()">🏷 ${S.disc?'Discount on total'+(S.discPct?' ('+S.disc+'%)':''):'Discount on total'}</button><span>${t.odisc?'−'+peso(t.odisc):''}</span></div>${overCap(t)?`<div class="capwarn">Discount ${t.pct.toFixed(1)}% is over the ${discCap()}% cashier limit — owner PIN needed at payment.</div>`:''}
- <div class="row total"><span>Total</span><span>${peso(t.total)}</span></div><div class="pays">${PAYS.map(p=>`<button class="btn pay" ${c.length?'':'disabled'} onclick="checkout('${p}')">${p==='Cash'?'Cash · '+peso(t.total):payLbl(p)}</button>`).join('')}</div></div>`;
+ <div class="row total"><span>Total</span><span>${peso(t.total)}</span></div><div class="qtbar">${S.quoteId&&S.quotes.get(S.quoteId)?`<span class="qtfrom">From quotation <b>${esc(S.quotes.get(S.quoteId).no)}</b></span>`:''}<button class="btn sm" ${c.length?'':'disabled'} onclick="quoteDialog()">📝 ${S.quoteId?'Update quotation':'Quotation'}</button><button class="btn sm" onclick="quotesDialog()">📂 Quotes${qtOpenN()?' ('+qtOpenN()+')':''}</button></div><div class="pays">${PAYS.map(p=>`<button class="btn pay" ${c.length?'':'disabled'} onclick="checkout('${p}')">${p==='Cash'?'Cash · '+peso(t.total):payLbl(p)}</button>`).join('')}</div></div>`;
  const f=$('#cartfab');if(f){f.innerHTML=`${ic('sell')}<span>${c.reduce((a,l)=>a+l.qty,0)} items</span><b>${peso(t.total)}</b>${c.length?`<span class="cfclear" role="button" aria-label="Clear sale" onclick="event.stopPropagation();cancelSale()">✕ Clear</span>`:''}`;f.classList.toggle('show',c.length>0)};if(jump>=0){const ln=el.querySelectorAll('.lines .line')[jump];if(ln){ln.classList.add('jlast');requestAnimationFrame(()=>{try{ln.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}});setTimeout(()=>ln.classList.remove('jlast'),1200)}}}
 function toggleCart(o){const el=$('#cart');if(!el)return;const was=el.classList.contains('open');el.classList.toggle('open',o);const sheet=getComputedStyle(el).position==='fixed';
  if(o&&!was&&sheet){try{history.pushState({cart:1},'')}catch(e){}}else if(!o&&was&&history.state&&history.state.cart){try{history.back()}catch(e){}}}
@@ -601,7 +610,7 @@ async function addLoose(pid){const p=S.products.get(pid);if(!p)return;let from=S
  const ex=S.cart.find(l=>l.pid===pid&&l.from===from&&l.loose);if(ex)ex.qty=r2(ex.qty+1);else S.cart.push({pid,name:pp.name,unit:pp.looseUnit||'pc',qty:1,price:loosePriceOf(pp,from),cost:looseCostOf(pp),from,mult:1,loose:true});beep(1000,.04);renderCart()}
 function qtyStep(i,d){const l=S.cart[i];l.qty=r2(l.qty+d);if(l.qty<=0)S.cart.splice(i,1);renderCart()}
 function qtySet(i,v){const n=num(v);if(n<=0)S.cart.splice(i,1);else S.cart[i].qty=r2(n);renderCart()}
-function clearCart(){S.cart=[];S.disc=0;S.discPct=false;renderCart()}
+function clearCart(){S.cart=[];S.disc=0;S.discPct=false;S.quoteId=null;renderCart()}
 function removeLine(i){const l=S.cart[i];if(!l)return;S.cart.splice(i,1);renderCart();toast(`Removed ${l.name}${l.loose?' (per '+l.unit+')':''}`,'ok')}
 async function cancelSale(){if(!S.cart.length)return;const n=S.cart.length,t=totals().total;if(!await confirmBox(`Clear this sale? ${n} item${n>1?'s':''}, ${peso(t)} — nothing is charged and stock is not changed.`,'Yes, clear sale',true,'Keep selling'))return;clearCart();toast('Sale cancelled','ok')}
 function editLine(i,fd){const l=S.cart[i];const m=modal(`<h3>${esc(l.name)}</h3><div class="g2"><label>Quantity<input id="el_q" inputmode="decimal" value="${fmtQty(l.qty)}"></label><label>Unit price<input id="el_p" inputmode="decimal" value="${l.price}" ${isOwner()?'':'disabled'}></label></div>${isOwner()?'':'<p class="mute small">Only the owner can change prices.</p>'}
@@ -675,13 +684,13 @@ async function checkout(pay){if(!S.cart.length||$('.mwrap'))return;const t=total
   const sale=await completeSale(pay,cr?extra.credit.down:tend,g('#co_r')?.value.trim()||'',name,appr,extra);closeModal(m);showReceipt(sale,true);if(cr)toast(`Credit saved: ${name} owes ${peso(custStats(c).bal)} · due ${fmtD(extra.credit.due)}`,'ok')}}
 function nextSaleNo(){const d=new Date();const pre=`${curBranch().code||'BR'}${CFG.dev}-${String(d.getFullYear()).slice(2)}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-`;let n=0;for(const s of S.sales.values())if(s.no&&s.no.startsWith(pre))n=Math.max(n,parseInt(s.no.slice(pre.length))||0);return pre+String(n+1).padStart(4,'0')}
 async function completeSale(pay,tend,ref,cust,appr,extra={}){const t=totals();const id=uid(),ts=Date.now();
- const sale={id,no:nextSaleNo(),ts,branch:S.branch,cashier:S.user.name,cashierId:S.user.id,lines:S.cart.map(l=>({...l,disc:lineDisc(l)})),sub:t.sub,ldisc:t.ldisc,odisc:t.odisc,disc:t.disc,discBy:t.disc?(appr||S.user.name):'',total:t.total,pay,tend:r2(tend),change:pay==='Cash'?r2(tend-t.total):0,ref,cust,void:false,paid:pay!=='Charge'||!!(extra.credit&&extra.credit.toCollect<=.5),...(pay==='Charge'?{payments:[]}:{}),...extra};if(pay==='Charge'){sale.tend=r2(extra.credit?extra.credit.down:0);sale.change=0}
+ const sale={id,no:nextSaleNo(),ts,branch:S.branch,cashier:S.user.name,cashierId:S.user.id,lines:S.cart.map(l=>({...l,disc:lineDisc(l)})),sub:t.sub,ldisc:t.ldisc,odisc:t.odisc,disc:t.disc,discBy:t.disc?(appr||S.user.name):'',total:t.total,pay,tend:r2(tend),change:pay==='Cash'?r2(tend-t.total):0,ref,cust,...(S.quoteId&&S.quotes.get(S.quoteId)?{quoteId:S.quoteId,quoteNo:S.quotes.get(S.quoteId).no}:{}),void:false,paid:pay!=='Charge'||!!(extra.credit&&extra.credit.toCollect<=.5),...(pay==='Charge'?{payments:[]}:{}),...extra};if(pay==='Charge'){sale.tend=r2(extra.credit?extra.credit.down:0);sale.change=0}
  const mv=[],tally={};S.cart.forEach((l,i)=>{const br=l.from||S.branch;if(l.order)return;
   if(!l.loose){mv.push({kind:'move',data:{id:id+'_'+i,ts,branch:br,pid:l.pid,qty:-r4(l.qty*(l.mult||1)),type:'sale',ref:id,user:S.user.name}});return}
   const p=S.products.get(l.pid)||{},q=looseQ(p),k=br+'|'+l.pid;const t=tally[k]||(tally[k]={open:stockOf(LKEY(l.pid),br)});const need=r4(l.qty-t.open);
   if(need>1e-9&&q>0){const n=Math.ceil(need/q-1e-9);mv.push({kind:'move',data:{id:id+'_o'+i,ts,branch:br,pid:l.pid,qty:-n,type:'open',ref:id,user:S.user.name,note:`Opened ${n} ${p.unit||''} → ${fmtQty(n*q)} ${p.looseUnit||''} loose`}},{kind:'move',data:{id:id+'_O'+i,ts,branch:br,pid:LKEY(l.pid),qty:r4(n*q),type:'open',ref:id,user:S.user.name,note:`From ${n} ${p.unit||''}`}});t.open=r4(t.open+n*q)}
   t.open=r4(t.open-l.qty);mv.push({kind:'move',data:{id:id+'_'+i,ts,branch:br,pid:LKEY(l.pid),qty:-r4(l.qty),type:'sale',ref:id,user:S.user.name}})});
- await saveMany([{kind:'sale',data:sale},...mv]);S.cart=[];S.disc=0;S.discPct=false;toggleCart(false);renderCart();renderGrid();return sale}
+ const qd=sale.quoteId&&S.quotes.get(sale.quoteId);await saveMany([{kind:'sale',data:sale},...(qd?[{kind:'shared',data:{...qd,status:'sold',saleId:id,saleNo:sale.no,soldTs:ts}}]:[]),...mv]);S.cart=[];S.disc=0;S.discPct=false;S.quoteId=null;toggleCart(false);renderCart();renderGrid();return sale}
 const shareRows=(rows,tot)=>`<table>${rows.map(([k,v])=>`<tr><td>${esc(k)}<br>${pctBar(tot?v/tot*100:0)}</td><td class="n"><b>${peso(v)}</b><br><small class="mute">${pctOf(v,tot)}</small></td></tr>`).join('')}</table>`;
 const pctOf=(v,t)=>t>0?(Math.round(v/t*1000)/10)+'%':'0%';
 const BIR_LINE='ACKNOWLEDGEMENT RECEIPT';
@@ -776,6 +785,143 @@ async function shareReceiptImage(s,kind){try{const c=receiptCanvas(s);const base
  let copied=false;try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);copied=true}}catch(e){}
  const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
  toast(`Saved ${file.name} in Downloads — attach it in Viber / Messenger${copied?'. The picture is also copied: click in the chat and press Ctrl+V (Mac ⌘V)':''}`,'ok')}catch(e){if(e&&e.name==='AbortError')return;toast('Could not share — '+(e.message||e),'warn')}}
+
+/* ========= QUOTATION — price a list for a customer (no stock change, no sale) ========= */
+const QT_PAPER={A4:{w:210,h:297,rows:28,label:'A4 paper'},L:{w:135,h:210,rows:18,label:'DR size 135 × 210 mm'}};
+const QT_NOTES='Prices are subject to change without prior notice. Delivery charge not included unless stated.';
+const quoteList=()=>[...S.quotes.values()].filter(q=>!q.deleted).sort((a,b)=>b.ts-a.ts);
+const qtStatus=q=>q.status==='sold'?'sold':q.status==='cancelled'?'cancelled':(q.until&&q.until<ymd(Date.now())?'expired':'open');
+const qtUntil=q=>q.until?fmtD(q.until+'T00:00:00'):'';
+const qtPill=q=>{const s=qtStatus(q);return s==='open'?`<span class="pill ok">Open · until ${qtUntil(q)}</span>`:s==='sold'?`<span class="pill acc">Sold${q.saleNo?' · '+esc(q.saleNo):''}</span>`:s==='expired'?`<span class="pill warn">Expired ${qtUntil(q)}</span>`:'<span class="pill bad">Cancelled</span>'};
+const qtArticle=l=>(l.name||'')+(l.loose?' (tingi)':'')+(l.order?' (to order)':'');
+const qtOpenN=()=>quoteList().filter(q=>qtStatus(q)==='open').length;
+function nextQuoteNo(){const d=new Date();const pre=`Q${curBranch().code||''}${CFG.dev}-${String(d.getFullYear()).slice(2)}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-`;let n=0;for(const q of S.quotes.values())if(q.no&&q.no.startsWith(pre))n=Math.max(n,parseInt(q.no.slice(pre.length))||0);return pre+String(n+1).padStart(3,'0')}
+function quoteFromCart(f){const t=totals();return {...f,lines:S.cart.map(l=>({...l,disc:lineDisc(l)})),sub:t.sub,ldisc:t.ldisc,odisc:t.odisc,disc:t.disc,total:t.total,oDisc:S.disc,oPct:S.discPct,until:ymd(f.ts+(+f.valid||7)*864e5)}}
+
+/* printed quotation — same look as the DR, with prices, discounts and totals */
+function qtHTML(q){const z=QT_PAPER[q.paper]||QT_PAPER.A4,st=S.settings,L=q.lines||[];const totR=2+(q.ldisc?1:0)+(q.odisc?1:0);
+ const pages=[];let i=0;do{const rest=L.length-i;const cap=rest<=z.rows-totR?rest:Math.min(z.rows,rest-1);pages.push(L.slice(i,i+cap));i+=cap}while(i<L.length);
+ const fld=(k,v,w)=>`<div class="drf" style="${w?'flex:'+w:''}"><span>${k}</span><b>${esc(v||'')}</b></div>`;
+ const tin=st.tin?`${st.vat===false?'':'VAT Reg. '}TIN : ${esc(st.tin)}`:'';
+ const row=l=>`<tr><td class="c">${fmtQty(l.qty)}</td><td class="c">${esc(l.unit||'')}</td><td>${esc(qtArticle(l))}</td><td class="n">${money(l.price)}</td><td class="n">${l.disc?'-'+money(l.disc):''}</td><td class="n">${money(r2(l.qty*l.price-(l.disc||0)))}</td></tr>`;
+ const blank='<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+ const tr=(k,v,b)=>`<tr class="drtot"><td colspan="5" class="n">${b?'<b>'+k+'</b>':k}</td><td class="n">${b?'<b>'+v+'</b>':v}</td></tr>`;
+ return pages.map((pl,pi)=>{const last=pi===pages.length-1;const fill=z.rows-pl.length-(last?totR:0);return `<div class="drp qtp ${q.paper==='L'?'drs2':''}" style="width:${z.w}mm;height:${z.h}mm">
+ <div class="drh"><div class="drn">${esc(st.storeName||'')}</div>${st.address?`<div>${esc(st.address)}</div>`:''}${tin||st.proprietor?`<div>${tin}${tin&&st.proprietor?' • ':''}${st.proprietor?`<i>${esc(st.proprietor)} - Prop.</i>`:''}</div>`:''}</div>
+ <div class="drt"><b>QUOTATION</b><span class="drno">Nº <b>${esc(q.no)}</b></span></div>
+ <div class="drg"><div class="drr">${fld('Customer:',[q.cust,q.company].filter(Boolean).join(' / '),3)}${fld('Date:',fmtD(q.ts),2)}</div><div class="drr">${fld('Address:',q.addr,3)}${fld('Valid until:',qtUntil(q),2)}</div><div class="drr">${fld('Contact no.:',q.phone,3)}${fld('Prepared by:',q.by,2)}</div></div>
+ <table class="drtb"><colgroup><col style="width:8%"><col style="width:9%"><col><col style="width:14%"><col style="width:12%"><col style="width:15%"></colgroup><tr><th>QTY</th><th>UNIT</th><th>DESCRIPTION</th><th>UNIT PRICE</th><th>DISC.</th><th>AMOUNT</th></tr>
+ ${pl.map(row).join('')}${blank.repeat(Math.max(0,fill))}${last?tr('Subtotal',money(q.sub))+(q.ldisc?tr('Less item discounts','-'+money(q.ldisc)):'')+(q.odisc?tr('Less discount'+(q.oPct?' ('+fmtQty(q.oDisc)+'%)':''),'-'+money(q.odisc)):'')+tr('TOTAL AMOUNT','₱'+money(q.total),1):''}</table>
+ <div class="qtnote"><span>${last&&q.notes?esc(q.notes):''}</span>${pages.length>1?`<span>Page ${pi+1} of ${pages.length}</span>`:''}</div>
+ <div class="drsig"><div><div class="ln">${esc(q.by||'')}</div>Prepared by</div><div><div class="ln"></div>Conforme (customer signature)</div></div></div>`}).join('')}
+
+/* quotation as a picture / PDF for chat apps (phone-friendly, one long page) */
+function quoteCanvas(q){const st=S.settings,W=900,P=40;const c=document.createElement('canvas'),x=c.getContext('2d');const F='Arial, Helvetica, sans-serif';const ops=[];let y=P;
+ const txt=(t,o={})=>ops.push({t:String(t??''),y,...o});const nl=h=>{y+=h};
+ const wrap=(t,font,maxW)=>{x.font=font;const w=String(t).split(/\s+/),out=[];let cur='';w.forEach(v=>{const tr=cur?cur+' '+v:v;if(x.measureText(tr).width>maxW&&cur){out.push(cur);cur=v}else cur=tr});if(cur)out.push(cur);return out.length?out:['']};
+ const center=(t,font,h)=>wrap(t,font,W-2*P).forEach(l=>{txt(l,{font,align:'center'});nl(h)});
+ const row=(a,b,font,h,bf,ind=0)=>{wrap(a,font,W-2*P-ind-(b==null?0:260)).forEach((l,i)=>{txt(l,{font,ind});if(i===0&&b!=null)txt(b,{font:bf||font,align:'right'});nl(h)})};
+ const line=d=>{ops.push({line:1,y:y+6,dash:d});nl(16)};
+ center(st.storeName||'Store','bold 36px '+F,42);if(st.address)center(st.address,'21px '+F,27);if(st.tin)center((st.vat===false?'':'VAT Reg. ')+'TIN: '+st.tin,'21px '+F,27);nl(8);
+ ops.push({box:1,y,h:48});txt('QUOTATION',{font:'bold 28px '+F,align:'center',y:y+10});nl(62);
+ row('Quotation no.',q.no,'23px '+F,31,'bold 23px '+F);row('Date',fmtD(q.ts),'23px '+F,31);row('Valid until',qtUntil(q),'23px '+F,31,'bold 23px '+F);
+ const who=[q.cust,q.company].filter(Boolean).join(' / ');if(who)row('Customer: '+who,null,'bold 23px '+F,31);if(q.addr)row('Address: '+q.addr,null,'23px '+F,31);if(q.phone)row('Contact: '+q.phone,null,'23px '+F,31);
+ line(1);row('ITEM','AMOUNT','bold 21px '+F,29);line(1);
+ (q.lines||[]).forEach((l,i)=>{wrap(`${i+1}. ${qtArticle(l)}`,'bold 24px '+F,W-2*P).forEach(t=>{txt(t,{font:'bold 24px '+F});nl(31)});row(`${fmtQty(l.qty)} ${l.unit||''} × ₱${money(l.price)}`,'₱'+money(r2(l.qty*l.price)),'23px '+F,30,null,34);if(l.disc)row(`Less ${l.dv?discLbl(l):'discount'}`,'−₱'+money(l.disc),'22px '+F,29,null,34);nl(6)});
+ line(1);const n=(q.lines||[]).length;row(`Subtotal (${n} item${n===1?'':'s'})`,'₱'+money(q.sub),'23px '+F,31);if(q.ldisc)row('Item discounts','−₱'+money(q.ldisc),'23px '+F,31);if(q.odisc)row('Discount on total'+(q.oPct?' ('+fmtQty(q.oDisc)+'%)':''),'−₱'+money(q.odisc),'23px '+F,31);
+ nl(16);row('TOTAL','₱'+money(q.total),'bold 38px '+F,48,'bold 38px '+F);if(q.disc)center('You save ₱'+money(q.disc),'bold 22px '+F,30);
+ if(q.notes){line(0);String(q.notes).split('\n').forEach(t=>center(t,'italic 20px '+F,26))}
+ line(0);center('Prepared by '+(q.by||'')+' · '+fmtDT(q.ts),'19px '+F,25);nl(P-10);
+ const H=Math.ceil(y);c.width=W;c.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.strokeStyle='#000';x.textBaseline='alphabetic';
+ ops.forEach(o=>{if(o.line){x.save();x.setLineDash(o.dash?[6,5]:[]);x.lineWidth=1.5;x.beginPath();x.moveTo(P,o.y);x.lineTo(W-P,o.y);x.stroke();x.restore();return}if(o.box){x.lineWidth=2.5;x.strokeRect(P,o.y,W-2*P,o.h);return}x.font=o.font||('22px '+F);x.textAlign=o.align||'left';const tx=o.align==='center'?W/2:o.align==='right'?W-P:P+(o.ind||0);x.fillText(o.t,tx,o.y+22)});
+ return c}
+function quoteText(q){const st=S.settings,L=[];L.push(st.storeName||'');L.push(`QUOTATION ${q.no}`);L.push(`Date: ${fmtD(q.ts)} · Valid until: ${qtUntil(q)}`);const who=[q.cust,q.company].filter(Boolean).join(' / ');if(who)L.push('Customer: '+who);if(q.addr)L.push('Address: '+q.addr);L.push('');
+ (q.lines||[]).forEach((l,i)=>{L.push(`${i+1}. ${qtArticle(l)}`);L.push(`   ${fmtQty(l.qty)} ${l.unit||''} x ${money(l.price)} = ${money(r2(l.qty*l.price))}`);if(l.disc)L.push(`   less ${l.dv?discLbl(l)+' ':''}-${money(l.disc)}`)});
+ L.push('');L.push('Subtotal: '+money(q.sub));if(q.ldisc)L.push('Item discounts: -'+money(q.ldisc));if(q.odisc)L.push('Discount on total: -'+money(q.odisc));L.push(`TOTAL: ₱${money(q.total)}`);
+ if(q.notes){L.push('');L.push(q.notes)}L.push('');L.push('Prepared by: '+(q.by||''));return L.join('\n')}
+async function quoteFile(q,kind){const c=quoteCanvas(q);const base='Quotation-'+String(q.no).replace(/[^\w-]+/g,'');const png=await new Promise(r=>c.toBlob(r,'image/png'));if(kind==='img')return new File([png],base+'.png',{type:'image/png'});const jpg=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return new File([await jpegToPdf(jpg,c.width,c.height,148)],base+'.pdf',{type:'application/pdf'})}
+async function shareFile(f,title,text){if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title,text});return true}
+ const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(`Saved ${f.name} in Downloads — attach it in Viber / Messenger / Telegram`,'ok');return false}
+async function sendQuote(q,how){try{const title='Quotation '+q.no,msg=`${S.settings.storeName||''} · Quotation ${q.no} · ₱${money(q.total)}`;
+ if(how==='pdf'||how==='img')return void await shareFile(await quoteFile(q,how),title,msg);
+ if(how==='messenger'&&isTouch()){const f=await quoteFile(q,'img');if(navigator.canShare&&navigator.canShare({files:[f]})){toast('Pick Messenger in the share list','ok');await navigator.share({files:[f],title,text:msg});return}}
+ const t=quoteText(q);let copied=false;try{await navigator.clipboard.writeText(t);copied=true}catch(e){}
+ if(how==='copy'){if(copied)toast('Quotation text copied — paste it in any chat','ok');else prompt('Copy this quotation',t);return}
+ if(how==='viber'){location.href='viber://forward?text='+encodeURIComponent(t);toast('Viber opens → pick the chat. If not, paste the copied text.','ok');return}
+ if(how==='telegram'){location.href='tg://msg?text='+encodeURIComponent(t);toast('Telegram opens → pick the chat. If not, paste the copied text.','ok');return}
+ if(how==='messenger'){window.open('https://www.messenger.com/','_blank');toast(copied?'Text copied — open the customer chat in Messenger and paste (Ctrl/⌘V)':'Could not copy the text — use Picture or PDF','ok')}
+ }catch(e){if(e&&e.name==='AbortError')return;toast('Could not send — '+(e.message||e),'warn')}}
+const QT_SEND=[['pdf','📤 PDF'],['img','🖼 Picture'],['viber','💬 Viber'],['messenger','💬 Messenger'],['telegram','✈ Telegram'],['copy','📋 Copy text']];
+const qtPrev=q=>innerWidth<700?`<img class="qtimg" alt="Quotation preview" src="${quoteCanvas(q).toDataURL('image/jpeg',.85)}">`:`<div class="drscale">${qtHTML(q)}</div>`;
+const qtSendBtns=()=>`<div class="qtsend">${QT_SEND.map(([k,l])=>`<button class="btn sm" data-send="${k}">${l}</button>`).join('')}</div>`;
+
+/* make / update a quotation from the current cart */
+async function quoteDialog(){if(!S.cart.length)return toast('Add items first, then make the quotation','warn');
+ const st=S.settings,old=S.quoteId&&S.quotes.get(S.quoteId),ed=old&&!['sold','cancelled'].includes(qtStatus(old))?old:null;
+ const names=[...new Set([...custList().map(c=>c.name),...customers()])].sort();
+ const f={id:ed?ed.id:'quote_'+uid(),no:ed?ed.no:nextQuoteNo(),ts:Date.now(),branch:S.branch,by:S.user.name,byId:S.user.id,cust:ed?.cust||'',company:ed?.company||'',custId:ed?.custId||'',addr:ed?.addr||'',phone:ed?.phone||'',valid:ed?.valid||+st.qtValid||7,notes:ed?(ed.notes||''):(st.qtNotes??QT_NOTES),paper:ed?.paper||st.qtPaper||'A4',status:'open'};
+ let appr=null,apprSig='',saved=ed?JSON.stringify(ed.lines):'';
+ const m=modal(`<h3>📝 Quotation <span class="mute small">${esc(f.no)}${ed?' · updating':''}</span></h3>
+ <label>Customer<input id="qt_cu" list="qt_cl" autocomplete="off" value="${esc(f.cust)}" placeholder="customer name"></label><datalist id="qt_cl">${names.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <div class="g2"><label>Company (optional)<input id="qt_co" value="${esc(f.company)}"></label><label>Contact no.<input id="qt_ph" inputmode="tel" value="${esc(f.phone)}"></label></div>
+ <label>Address / project site<input id="qt_ad" value="${esc(f.addr)}"></label>
+ <label>Valid for</label><div class="chips" id="qt_vd">${[3,7,15,30].map(d=>`<button class="chip ${d===+f.valid?'on':''}" data-d="${d}">${d} days</button>`).join('')}</div>
+ <h4 style="margin:12px 0 4px">Discount per item</h4><div id="qt_ls"></div>
+ <div class="g2"><label>Discount on total<input id="qt_od" inputmode="decimal" value="${S.disc||''}" placeholder="0"></label><label>Type<select id="qt_ot"><option value="amt">₱ amount</option><option value="pct" ${S.discPct?'selected':''}>% percent</option></select></label></div>
+ <div id="qt_sum" class="qtsum"></div>
+ <label>Notes / terms<textarea id="qt_nt" rows="2" style="min-height:64px;font:inherit">${esc(f.notes)}</textarea></label>
+ <label>Paper (for printing)</label><div class="chips" id="qt_pp">${Object.entries(QT_PAPER).map(([k,z])=>`<button class="chip ${k===f.paper?'on':''}" data-z="${k}">${z.label}</button>`).join('')}</div>
+ <div class="drprev" id="qt_pv"></div>
+ <p class="small mute">A quotation does not change stock. Load it back to the cart from 📂 Quotes when the customer buys.</p>
+ ${qtSendBtns()}
+ <div class="row end"><button class="btn" data-close>Close</button><button class="btn" id="qt_pr">${ic('print',16)} Print</button><button class="btn primary" id="qt_sv">💾 Save</button></div>`,'full');const g=s=>m.querySelector(s);
+ const lineRow=(l,i)=>`<div class="qtl"><div class="grow"><b>${esc(qtArticle(l))}</b><small class="mute">${fmtQty(l.qty)} ${esc(l.unit)} × ${peso(l.price)} = ${peso(lineGross(l))} <b class="qtld" id="qt_ld${i}" style="color:var(--ok)"></b></small></div><input class="qtdv" data-i="${i}" inputmode="decimal" placeholder="0" value="${l.dv||''}" aria-label="Discount"><select class="qtdt" data-i="${i}" aria-label="Discount type"><option value="unit">₱ each</option><option value="pct" ${l.dt==='pct'?'selected':''}>%</option><option value="amt" ${l.dt==='amt'?'selected':''}>₱ line</option></select></div>`;
+ g('#qt_ls').innerHTML=S.cart.map(lineRow).join('');
+ const read=()=>{f.cust=g('#qt_cu').value.trim().replace(/\s+/g,' ');f.company=g('#qt_co').value.trim();f.phone=g('#qt_ph').value.trim();f.addr=g('#qt_ad').value.trim();f.notes=g('#qt_nt').value.trim();const c=custFind(f.cust);f.custId=c?c.id:''};
+ const cur=()=>{read();return quoteFromCart(f)};
+ const upd=()=>{const q=cur(),t=totals();S.cart.forEach((l,i)=>{const e=g('#qt_ld'+i);if(e)e.textContent=lineDisc(l)?'− '+peso(lineDisc(l)):''});
+  g('#qt_sum').innerHTML=`<div class="rr"><span>Subtotal</span><span>${peso(q.sub)}</span></div>${q.disc?`<div class="rr"><span>Discounts</span><span>−${peso(q.disc)}</span></div>`:''}<div class="rr qttot"><b>TOTAL</b><b>${peso(q.total)}</b></div>${overCap(t)?`<div class="capwarn">Discount ${t.pct.toFixed(1)}% is over the ${discCap()}% cashier limit — owner PIN needed to save or send.</div>`:''}`;
+  g('#qt_pv').innerHTML=qtPrev(q)};
+ const ldisc=e=>{const i=+e.target.dataset.i,l=S.cart[i];if(!l)return;const v=Math.max(0,num(g(`.qtdv[data-i="${i}"]`).value)),dt=g(`.qtdt[data-i="${i}"]`).value;if(v){l.dv=dt==='pct'?Math.min(100,v):v;l.dt=dt}else{delete l.dv;delete l.dt}upd()};
+ g('#qt_ls').addEventListener('input',ldisc);g('#qt_ls').addEventListener('change',ldisc);
+ const od=()=>{S.discPct=g('#qt_ot').value==='pct';S.disc=Math.max(0,num(g('#qt_od').value));if(S.discPct)S.disc=Math.min(100,S.disc);upd()};g('#qt_od').oninput=od;g('#qt_ot').onchange=od;
+ g('#qt_cu').addEventListener('input',()=>{const c=custFind(g('#qt_cu').value);if(c){if(!g('#qt_co').value)g('#qt_co').value=c.company||'';if(!g('#qt_ph').value)g('#qt_ph').value=c.phone||'';if(!g('#qt_ad').value)g('#qt_ad').value=c.address||''}});
+ ['#qt_co','#qt_ph','#qt_ad','#qt_nt','#qt_cu'].forEach(s=>g(s).addEventListener('input',upd));
+ g('#qt_vd').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;e.preventDefault();f.valid=+b.dataset.d;g('#qt_vd').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));upd()};
+ g('#qt_pp').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;e.preventDefault();f.paper=b.dataset.z;g('#qt_pp').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));upd()};
+ let busy=false;
+ const doSave=async(quiet)=>{if(busy)return null;const q=cur(),t=totals();if(!q.lines.length){toast('No items','bad');return null}
+  const sig=t.disc+'|'+t.sub;if(overCap(t)&&apprSig!==sig){const a=await ownerApprove(`Quotation discount ${peso(t.disc)} (${t.pct.toFixed(1)}% of ${peso(t.sub)}) is over the cashier limit of ${discCap()}%.`);if(!a)return null;appr=a;apprSig=sig}
+  q.discBy=t.disc?(apprSig===sig&&appr?appr:S.user.name):'';busy=true;try{const k=JSON.stringify(q);if(k!==saved){await save('shared',q);saved=k;S.quoteId=q.id;
+   if(isOwner()&&(q.notes!==(st.qtNotes??QT_NOTES)||+q.valid!==(+st.qtValid||7)||q.paper!==(st.qtPaper||'A4')))await save('settings',{...S.settings,qtNotes:q.notes,qtValid:+q.valid,qtPaper:q.paper});
+   if(!quiet)toast('Quotation '+q.no+' saved','ok')}else if(!quiet)toast('Already saved','ok');return q}finally{busy=false}};
+ g('#qt_sv').onclick=()=>doSave(false);
+ g('#qt_pr').onclick=async()=>{const q=await doSave(true);if(!q)return;const z=QT_PAPER[q.paper]||QT_PAPER.A4;printPage(qtHTML(q),z.w,z.h)};
+ m.querySelector('.qtsend').onclick=async e=>{const b=e.target.closest('[data-send]');if(!b)return;const q=await doSave(true);if(q)sendQuote(q,b.dataset.send)};
+ m.onclose=()=>renderCart();upd()}
+
+/* list of saved quotations */
+function quotesDialog(){let flt='open',qq='';const m=modal(`<h3>📂 Quotations</h3><input id="ql_q" placeholder="Search customer or quotation no." autocomplete="off"><div class="chips" id="ql_f" style="margin:8px 0">${[['open','Open'],['expired','Expired'],['sold','Sold'],['all','All']].map(([k,l])=>`<button class="chip ${k===flt?'on':''}" data-f="${k}">${l}</button>`).join('')}</div><div id="ql_l"></div><div class="row end"><button class="btn" data-close>Close</button></div>`,'full');const g=s=>m.querySelector(s);
+ const draw=()=>{const k=nkey(qq);const rows=quoteList().filter(q=>(flt==='all'||qtStatus(q)===flt)&&(!k||nkey(q.no+' '+q.cust+' '+q.company).includes(k))).slice(0,200);
+  g('#ql_l').innerHTML=rows.length?`<div class="list">${rows.map(q=>`<div class="li" data-id="${esc(q.id)}"><div class="grow"><b>${esc(q.cust||'(no customer)')}</b>${q.company?' <span class="mute">'+esc(q.company)+'</span>':''}<small class="mute">${esc(q.no)} · ${fmtD(q.ts)} · ${q.lines.length} item${q.lines.length===1?'':'s'} · ${esc(q.by||'')}</small><small>${qtPill(q)}</small></div><div class="r"><b>${peso(q.total)}</b></div></div>`).join('')}</div>`:'<div class="empty">No quotations here</div>'};
+ g('#ql_q').oninput=e=>{qq=e.target.value;draw()};g('#ql_f').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;e.preventDefault();flt=b.dataset.f;g('#ql_f').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));draw()};
+ g('#ql_l').onclick=e=>{const r=e.target.closest('[data-id]');if(r)quoteView(S.quotes.get(r.dataset.id),draw)};draw()}
+function quoteView(q,after){if(!q)return;const s=qtStatus(q),live=s==='open'||s==='expired';
+ const m=modal(`<h3>Quotation ${esc(q.no)}</h3><p>${qtPill(q)} <span class="mute small">${esc([q.cust,q.company].filter(Boolean).join(' / '))} · ${peso(q.total)}</span></p><div class="drprev">${qtPrev(q)}</div>${qtSendBtns()}
+ <div class="row end" style="flex-wrap:wrap;gap:6px">${live?'<button class="btn danger" id="qv_x">Cancel quote</button><span class="grow"></span>':''}<button class="btn" data-close>Close</button><button class="btn" id="qv_pr">${ic('print',16)} Print</button>${live?`<button class="btn primary" id="qv_ld">🛒 Load to cart</button>`:''}</div>`,'full');const g=x=>m.querySelector(x);
+ m.querySelector('.qtsend').onclick=e=>{const b=e.target.closest('[data-send]');if(b)sendQuote(q,b.dataset.send)};
+ g('#qv_pr').onclick=()=>{const z=QT_PAPER[q.paper]||QT_PAPER.A4;printPage(qtHTML(q),z.w,z.h)};
+ if(live){g('#qv_ld').onclick=async()=>{if(await loadQuote(q)){closeModal(m);document.querySelectorAll('.mwrap').forEach(w=>closeModal(w))}};
+  g('#qv_x').onclick=async()=>{if(!await confirmBox(`Cancel quotation ${q.no}? It stays in the list as Cancelled.`,'Cancel quote',true,'Keep'))return;await save('shared',{...q,status:'cancelled',cancelBy:S.user.name,cancelTs:Date.now()});if(S.quoteId===q.id)S.quoteId=null;closeModal(m);toast('Quotation cancelled','ok');renderCart();after&&after()}}}
+async function loadQuote(q){if(S.cart.length&&!await confirmBox(`Replace the current sale with quotation ${q.no}?`,'Replace',true,'Keep current sale'))return false;
+ let keep=true;if(qtStatus(q)==='expired')keep=await confirmBox(`Quotation ${q.no} expired on ${qtUntil(q)}. Keep the quoted prices?`,'Keep quoted prices',false,"Use today's prices");
+ const miss=[],cart=[];for(const l of q.lines||[]){const p=l.pid?S.products.get(l.pid):null;if(l.pid&&!p&&!l.order){miss.push(l.name);continue}
+  const {disc,...x}=l;x.from=x.from===q.branch||!S.branches.has(x.from)?S.branch:x.from;
+  if(p){if(!keep&&!x.pk2&&!x.order)x.price=x.bulk?bulkPriceOf(p,x.from):x.loose?loosePriceOf(p,x.from):priceOf(p,x.from);x.cost=x.loose?looseCostOf(p):r4((+p.cost||0)*(x.mult||1))}
+  cart.push(x)}
+ if(!cart.length){toast('None of the quoted items are in the product list anymore','bad');return false}
+ S.cart=cart;S.disc=+q.oDisc||0;S.discPct=!!q.oPct;S.quoteId=q.id;if(S.view!=='sell')go('sell');renderCart();toggleCart(true);
+ toast(miss.length?`Loaded ${q.no} — ${miss.length} item(s) no longer in products: ${miss.join(', ')}`:`Quotation ${q.no} loaded — check stock, then take payment`,miss.length?'warn':'ok');return true}
 
 /* ========= PHOTO CLEAN (quick + AI) ========= */
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Image could not be read'));i.src=src})}
