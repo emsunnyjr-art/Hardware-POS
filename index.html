@@ -295,7 +295,7 @@ const DB={db:null,
  clear(){return this.rq(this.st('readwrite').clear())}};
 
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('tpos_cfg')||'{}')}catch(e){return{}}})();
-const aiKey=()=>CFG.aiKey||'';const APP_VER='93';
+const aiKey=()=>CFG.aiKey||'';const APP_VER='94';
 /* LICENCE: empty for the owner's own copy. Client builds fill url+key (tools/make-client.py). Server: edge function 'licence' + tables tdr_licences/tdr_devices */
 const LIC={url:'',key:''};
 /* TINDERO CLOUD: empty for the owner's own copy. The hosted build sets url (tools/make-cloud.py) — stores sign up / join by QR, data lives in one shared, store-isolated database */
@@ -2184,8 +2184,10 @@ function welcomeScreen(mode){const code=joinCodeFromHash();if(code)mode='join';m
    <p class="small mute" id="wc_msg" style="min-height:1em"></p><button class="btn primary" id="wc_go" style="width:100%">Start free trial</button>
    <p class="small mute" style="margin:10px 0 0">2 devices included. No card needed. By starting you agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Tindero Terms of Service</a>. Questions: tinderopos@outlook.com</p></div>
   <div class="card" id="wc_join" style="${mode==='join'?'':'display:none'}"><h3 style="margin-top:0">Join your store</h3><p class="small mute">On the owner's device open <b>Settings → Tindero Cloud → Add device</b>, then scan the QR with this device's camera, or type the code here.</p>
-   <label>Code<input id="wc_c" maxlength="12" value="${esc(code)}" placeholder="8-letter code" autocapitalize="characters" style="letter-spacing:3px;font-weight:700;text-transform:uppercase"></label>
-   <p class="small mute" id="wc_jmsg" style="min-height:1em"></p><button class="btn primary" id="wc_jgo" style="width:100%">Join store</button></div></div>`;
+   <label>Code<input id="wc_c" maxlength="12" value="${esc(code)}" placeholder="8- or 9-letter code" autocapitalize="characters" style="letter-spacing:3px;font-weight:700;text-transform:uppercase"></label>
+   <p class="small mute" id="wc_jmsg" style="min-height:1em"></p><button class="btn primary" id="wc_jgo" style="width:100%">Join store</button>
+   <p class="small mute" style="margin:12px 0 0"><b>Owner — app logged you out, or new phone?</b> Don't make a new store. Email <b>tinderopos@outlook.com</b> with your store name for a 9-letter recovery code, type it above, then log in with your PIN. All your data comes back.</p></div>
+  ${mode==='new'?'<p class="small mute c" style="margin:10px 0 0">Already have a store? Tap <b>Sumali sa tindahan ko</b>.</p>':''}</div>`;
  document.body.appendChild(d);const g=x=>d.querySelector(x);
  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;d.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));g('#wc_new').style.display=m==='new'?'':'none';g('#wc_join').style.display=m==='join'?'':'none'});
  const busy=(btn,on,t)=>{btn.disabled=on;btn.textContent=t};
@@ -2196,11 +2198,11 @@ function welcomeScreen(mode){const code=joinCodeFromHash();if(code)mode='join';m
   if(!j.ok){busy(btn,false,'Start free trial');return msg.textContent=j.msg||'Could not create the store — try again.'}
   CFG.cloud={t:j.t,sid:j.store.id,name:j.store.name,exp:j.store.expires,max:j.store.max,used:1,owner:true};CFG.lastPull=null;saveCfg();try{localStorage.setItem('tdr_lic',JSON.stringify({ok:true,ts:Date.now(),expires:j.store.expires,max:j.store.max,store:j.store.name}))}catch(e){}
   await save('settings',{...S.settings,storeName:j.store.name,storeType:g('#wc_t').value});const o=S.users.get('u_owner');if(o){await save('user',{...o,name:v('#wc_o').split(/\s+/)[0]||'Owner',pin:await hashPin(pin,o.id)})}
-  d.remove();await sync(false);showLogin();toast(`Welcome to Tindero! Free trial until ${j.store.expires}. Log in with your PIN.`,'ok')};
+  d.remove();await sync(false);showLogin();toast(`Welcome to Tindero! Free trial until ${j.store.expires}. Log in with your PIN.`,'ok');if(iosBrowser())setTimeout(homeMove,1200)};
  g('#wc_jgo').onclick=async()=>{const code=g('#wc_c').value.toUpperCase().replace(/[^A-Z0-9]/g,''),msg=g('#wc_jmsg'),btn=g('#wc_jgo');if(code.length<6)return msg.textContent='Enter the code shown under the QR.';if(!navigator.onLine)return msg.textContent='Connect to the internet first.';
   busy(btn,true,'Joining…');let j;try{j=await cloudCall({a:'join',code,device:devId(),devname:devName(),ua:navigator.userAgent.slice(0,200)})}catch(e){j={msg:'Cannot reach Tindero — check the internet and try again.'}}
   if(!j.ok){busy(btn,false,'Join store');if(j.reason==='limit')return msg.innerHTML=`<b>Device limit reached</b> — ${esc(j.store&&j.store.name||'this store')} already uses ${j.max} device${j.max>1?'s':''}. The owner can remove an old one in Settings → Tindero Cloud, or add a device to the plan.`;if(j.reason==='expired')return msg.textContent='This store\'s subscription has ended. Ask the owner to renew.';return msg.textContent=j.msg||'Could not join — check the code.'}
-  history.replaceState(null,'',location.pathname+location.search);CFG.cloud={t:j.t,sid:j.store.id,name:j.store.name,exp:j.store.expires,max:j.store.max,used:j.store.used,owner:false};CFG.lastPull=null;saveCfg();try{localStorage.setItem('tdr_lic',JSON.stringify({ok:true,ts:Date.now(),expires:j.store.expires,max:j.store.max,store:j.store.name}))}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);CFG.cloud={t:j.t,sid:j.store.id,name:j.store.name,exp:j.store.expires,max:j.store.max,used:j.store.used,owner:!!j.owner};CFG.lastPull=null;saveCfg();try{localStorage.setItem('tdr_lic',JSON.stringify({ok:true,ts:Date.now(),expires:j.store.expires,max:j.store.max,store:j.store.name}))}catch(e){}
   busy(btn,true,'Downloading store data…');await sync(true);d.remove();S.user=null;showLogin();toast(`Connected to ${j.store.name} ✓ — choose your name and enter your PIN`,'ok')};
  if(code&&mode==='join')setTimeout(()=>g('#wc_jgo').click(),300)}
 /* ========= Tindero subscription payment (PayMongo: GCash · Maya · card · QR Ph) ========= */
@@ -2239,7 +2241,7 @@ function cloudCard(){const c=CFG.cloud||{};const days=c.exp?Math.ceil((new Date(
  <p class="small mute" style="margin:0 0 8px">Your data is saved on this device and backed up to Tindero Cloud automatically. ${CFG.lastSyncAt?'Last sync '+fmtDT(CFG.lastSyncAt)+'.':''}</p>
  ${c.ai&&c.ai.on!==false?`<p class="small" style="margin:0 0 8px">📸 AI receipt reading: <b>${c.ai.used||0} of ${c.ai.limit}</b> used this month${c.ai.limit-(c.ai.used||0)<=5?' — <span style="color:var(--warn)">almost used up</span>':''}</p>`:''}
  <h4 style="margin:10px 0 4px;font-size:14px">Devices <span class="mute small" id="cl_cnt">${c.used!=null?c.used+' of '+(c.max||2):''}</span></h4><div id="cl_dev" class="small mute">Loading…</div>
- <div class="row end" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn" onclick="sync(true)">Sync now</button>${isOwner()?'<button class="btn primary" onclick="addDeviceQR()">＋ Add device (QR)</button>':''}</div>
+ <div class="row end" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn" onclick="sync(true)">Sync now</button>${isOwner()?'<button class="btn primary" onclick="addDeviceQR()">＋ Add device (QR)</button><button class="btn" onclick="moveOwner()">🔑 Move owner</button>':''}</div>
  <p class="small mute" style="margin:8px 0 0">More devices or questions: <b>tinderopos@outlook.com</b></p></div>`}
 async function cloudDevicesLoad(){const el=$('#cl_dev');if(!el||!isCloud())return;let j;try{j=await cloudT({a:'devices'})}catch(e){el.textContent='Offline — device list shows when online.';return}
  if(!j.ok){el.textContent=j.msg||'Could not load devices.';licHandle(j);return}const c=CFG.cloud;c.used=j.store.used;c.max=j.store.max;c.exp=j.store.expires;c.name=j.store.name;saveCfg();const cnt=$('#cl_cnt');if(cnt)cnt.textContent=j.store.used+' of '+j.store.max;
@@ -2247,6 +2249,16 @@ async function cloudDevicesLoad(){const el=$('#cl_dev');if(!el||!isCloud())retur
  el.innerHTML=`<table>${j.devices.map(x=>`<tr><td>${esc(x.name||'Device')}${x.id===j.me?' <b style="color:var(--ok)">· this device</b>':''}${x.owner?' <span class="mute">· owner</span>':''}<br><small class="mute">code ${esc(x.code)} · last used ${x.last_seen?fmtDT(Date.parse(x.last_seen)):'—'}</small></td><td class="n">${meOwner&&x.id!==j.me&&isOwner()?`<button class="btn sm" data-rm="${x.id}" data-nm="${esc(x.name||'Device')}">Remove</button>`:''}</td></tr>`).join('')}</table>`;
  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!await confirmBox(`Remove “${b.dataset.nm}”? It will stop working for this store and free 1 device slot.`,'Remove',true))return;const r=await cloudT({a:'remove_device',id:+b.dataset.rm});if(r.ok){toast('Device removed — 1 slot free','ok');cloudDevicesLoad()}else toast(r.msg||'Could not remove','bad')})}
 {const _sv=VIEWS.settings;VIEWS.settings=function(){const r=_sv.apply(this,arguments);if(isCloud())setTimeout(cloudDevicesLoad,50);return r}}
+/* iPhone/iPad: Safari and the Home Screen icon keep SEPARATE data. After sign-up in Safari, give a one-time owner move code for the icon. */
+const iosBrowser=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+async function homeMove(){if(!isCloud()||$('#hm_box'))return;let j;try{j=await cloudT({a:'joincode',move:1})}catch(e){return}if(!j||!j.ok||!j.move)return;
+ const m=modal(`<div id="hm_box"><h3>📲 Put Tindero on your Home Screen</h3><p class="small">On iPhone, the Home Screen icon keeps its own data. Do this once so the app opens your store:</p>
+ <ol class="small" style="padding-left:18px;margin:6px 0"><li>Tap <b>Share</b> (□↑) below → <b>Add to Home Screen</b> → Add</li><li>Open the new <b>Tindero</b> icon</li><li>Tap <b>Sumali sa tindahan ko</b> and type this code:</li></ol>
+ <div class="c" style="font-size:28px;font-weight:800;letter-spacing:4px;margin:8px 0">${esc(j.code)}</div><p class="small mute">Works once, for 24 hours. Then log in with your PIN — your store moves to the icon. Write this code down.</p>
+ <div class="row end"><button class="btn primary" data-close>OK</button></div></div>`)}
+async function moveOwner(){if(!isOwner())return toast('Owner only','warn');if(!navigator.onLine)return toast('Connect to the internet first','warn');let j;try{j=await cloudT({a:'joincode',move:1})}catch(e){return toast('Cannot reach Tindero — try again','bad')}
+ if(!j.ok||!j.move)return toast(j.msg||'Only the owner device can do this','bad');
+ modal(`<h3>🔑 Move owner to another phone / app</h3><p class="small">On the new phone (or the Home Screen icon): open <b>${esc(location.host)}</b> → <b>Sumali sa tindahan ko</b> → type:</p><div class="c" style="font-size:28px;font-weight:800;letter-spacing:4px;margin:8px 0">${esc(j.code)}</div><p class="small mute">Works once, for 24 hours. The new device becomes the owner; this one is signed out.</p><div class="row end"><button class="btn primary" data-close>OK</button></div>`)}
 async function addDeviceQR(){if(!isOwner())return toast('Owner only','warn');if(!navigator.onLine)return toast('Connect to the internet to add a device','warn');let j;try{j=await cloudT({a:'joincode'})}catch(e){return toast('Cannot reach Tindero — try again','bad')}
  if(!j.ok){licHandle(j);return toast(j.msg||'Could not make a code','bad')}const link=location.href.split('#')[0].split('?')[0]+'#j='+j.code;const used=j.store.used,max=j.store.max;
  const m=modal(`<h3>📲 Add a device</h3><p class="small mute">On the new phone, tablet or PC: open the camera and scan this QR, or open <b>${esc(location.host)}</b> and type the code. Works once, for 24 hours.</p>
