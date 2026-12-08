@@ -1,5 +1,5 @@
 // Tindero POS service worker: app works offline after first load.
-const CACHE = 'tindero-v97';
+const CACHE = 'tindero-v99';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const CDN = ['unpkg.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 
@@ -20,4 +20,12 @@ self.addEventListener('fetch', e => {
     // cache first for scanner / barcode libraries
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return res; })));
   }
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs => {
+    for (const c of cs) { if ('focus' in c) { c.postMessage({open:'utang'}); return c.focus(); } }
+    return self.clients.openWindow('./?open=utang');
+  }));
 });
