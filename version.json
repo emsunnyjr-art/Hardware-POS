@@ -1,0 +1,62 @@
+{
+ "ver": "111",
+ "date": "2026-12-17",
+ "notes": [
+  {
+   "v": "111",
+   "type": "core",
+   "tier": "all",
+   "title": "Clearer update messages",
+   "text": "Update messages are shorter and easier to read."
+  },
+  {
+   "v": "110",
+   "type": "plus",
+   "tier": "all",
+   "title": "Update alerts",
+   "text": "The app now lets you know when a new version is ready, with a one-tap Update now."
+  },
+  {
+   "v": "109",
+   "type": "core",
+   "tier": "all",
+   "title": "Smarter profit history",
+   "text": "Reports → 🔧 Recalculate past profit updates older sales with your latest item costs, so profit across all dates stays accurate."
+  },
+  {
+   "v": "108",
+   "type": "core",
+   "tier": "all",
+   "title": "Profit check on items",
+   "text": "Reports now points out items whose cost needs a look, with a one-tap way to update the cost."
+  },
+  {
+   "v": "107",
+   "type": "core",
+   "tier": "all",
+   "title": "Longer PINs",
+   "text": "Log in with a 4, 5 or 6 digit PIN."
+  },
+  {
+   "v": "106",
+   "type": "core",
+   "tier": "all",
+   "title": "Faster bulk receipts",
+   "text": "Photos already in the list are skipped automatically, saving time and reads."
+  },
+  {
+   "v": "105",
+   "type": "core",
+   "tier": "all",
+   "title": "Import from Excel",
+   "text": "Products → Import now takes Excel, CSV and Numbers files."
+  },
+  {
+   "v": "104",
+   "type": "plus",
+   "tier": "all",
+   "title": "Void password and void log",
+   "text": "Voids need a separate void password from you or a person you choose, with a reason. Every void is recorded in Reports → 🧾 Void log."
+  }
+ ]
+}
