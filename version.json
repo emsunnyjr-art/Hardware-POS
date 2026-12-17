@@ -1,7 +1,14 @@
 {
- "ver": "111",
+ "ver": "112",
  "date": "2026-12-17",
  "notes": [
+  {
+   "v": "112",
+   "type": "core",
+   "tier": "all",
+   "title": "Profit check for loose items",
+   "text": "Reports → Sold below cost now handles items sold loose (per piece, per kg): set pieces per box, update cost or raise the price in one place."
+  },
   {
    "v": "111",
    "type": "core",
