@@ -1,7 +1,14 @@
 {
- "ver": "112",
- "date": "2026-12-17",
+ "ver": "113",
+ "date": "2026-12-19",
  "notes": [
+  {
+   "v": "113",
+   "type": "plus",
+   "tier": "basic",
+   "title": "Running expenses",
+   "text": "Tap 💸 Expense on the Sell screen whenever cash leaves the drawer (ice, delivery, meals…). Expenses are saved right away and appear in Close shift automatically."
+  },
   {
    "v": "112",
    "type": "core",
