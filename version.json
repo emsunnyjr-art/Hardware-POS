@@ -1,7 +1,14 @@
 {
- "ver": "113",
- "date": "2026-12-19",
+ "ver": "114",
+ "date": "2026-12-27",
  "notes": [
+  {
+   "v": "114",
+   "type": "plus",
+   "tier": "basic",
+   "title": "Printable utang list",
+   "text": "Customers → 🖨 Utang list prints every unpaid receipt per customer on a full page — receipt no., date, items, amount, paid and balance. Each customer also has a Full statement (A4)."
+  },
   {
    "v": "113",
    "type": "plus",
