@@ -1,7 +1,14 @@
 {
- "ver": "114",
+ "ver": "115",
  "date": "2026-12-27",
  "notes": [
+  {
+   "v": "115",
+   "type": "core",
+   "tier": "all",
+   "title": "Utang list by customer",
+   "text": "The utang list now keeps all of a customer's receipts together under one name."
+  },
   {
    "v": "114",
    "type": "plus",
