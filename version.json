@@ -1,7 +1,21 @@
 {
- "ver": "115",
- "date": "2026-12-27",
+ "ver": "117",
+ "date": "2026-12-28",
  "notes": [
+  {
+   "v": "117",
+   "type": "core",
+   "tier": "all",
+   "title": "One closing per day",
+   "text": "Closing now seals the day — one closing per day. Sales made after the closing count for the next day. If nobody closes, the day ends at 12 midnight."
+  },
+  {
+   "v": "116",
+   "type": "core",
+   "tier": "all",
+   "title": "Daily closing at 12 midnight",
+   "text": "Each selling day now closes at 12 midnight. If a day was not closed, a red reminder stays on screen and after every sale until it is closed. Late days are closed one at a time, with a 'No cash count' option. The owner can undo the last closing to redo it by day."
+  },
   {
    "v": "115",
    "type": "core",
