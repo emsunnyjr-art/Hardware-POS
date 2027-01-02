@@ -1,7 +1,14 @@
 {
- "ver": "117",
- "date": "2026-12-28",
+ "ver": "118",
+ "date": "2026-12-30",
  "notes": [
+  {
+   "v": "118",
+   "type": "core",
+   "tier": "all",
+   "title": "Smoother checkout",
+   "text": "Tapping Complete sale more than once records the sale only once. Names with emoji or accents (ñ, é) now match the right customer, and item tiles show their initials properly."
+  },
   {
    "v": "117",
    "type": "core",
